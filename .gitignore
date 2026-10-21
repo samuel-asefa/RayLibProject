@@ -1,3 +1,4 @@
-raylib_game/evolution_arena
+raylib_game/tideline
+raylib_game/benchmark_results.csv
 .DS_Store
 *.o

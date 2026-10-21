@@ -1,22 +1,17 @@
 #pragma once
 // =============================================================================
-//  Sfx.h  (GROUP FILE)
-//  Small sound effects for important events. The sounds are generated with
-//  math (sine/square waves and noise) when the program starts, so no sound
-//  files are needed. Press M to mute.
+//  Sfx.h  -  a few restrained sound cues, synthesized at startup (no files).
+//  If there is no audio device the game simply runs silently. M mutes.
 // =============================================================================
 
 enum SoundId {
-    SFX_EAT = 0,
-    SFX_ZAP,         // tractor beam fires
-    SFX_PING,        // radar locks a target
-    SFX_STEAL,
-    SFX_ROUND_END,
-    SFX_RANK,
-    SFX_ELIMINATE,
+    SFX_PICKUP = 0,
+    SFX_DELIVERY,
+    SFX_COLLISION,
+    SFX_START,
+    SFX_FINISH,
+    SFX_CLICK,
     SFX_EVOLVE,
-    SFX_HYBRID,
-    SFX_SPAWN,
     SFX_COUNT
 };
 
@@ -25,4 +20,5 @@ namespace Sfx {
     void shutdown();
     void play(SoundId id);
     void setMuted(bool muted);
+    bool isMuted();
 }

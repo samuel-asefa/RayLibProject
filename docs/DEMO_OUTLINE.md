@@ -1,0 +1,15 @@
+# Demo video outline (about 2 minutes)
+
+**Setup before you start:** launch the game, choose **Island Channels** on the title screen, and keep the sound low. The rubric line each part covers is in brackets.
+
+| Time | On screen | Say |
+|---|---|---|
+| 0:00-0:10 | Title screen | "TIDELINE: two different autonomous agents rescue capsules in one harbor. [Partner 1]'s STRIKER is an X-wing with homing missiles. [Partner 2]'s NAVIGATOR is a boat that plans routes on a chart." *(world: differentiated agents + food)* |
+| 0:10-0:30 | **Enter**, then click the **Striker** | "The Striker flies over everything and sees capsules in its detect range. Its main feature is homing missiles. It aims at the biggest cluster, the missile homes in, and the blast collects every capsule it catches. The ring around it is the reload. With nothing in range it wanders naturally, or flies back to where it last found a capsule." *(Striker: feature + animation, cues, wander)* |
+| 0:30-0:50 | Click the **Navigator** | "The Navigator finds capsules with sonar pings: these rings. It plans with Dijkstra on a chart that knows the islands and currents, and picks the capsule with the lowest time out plus time home. The inspector shows the numbers. The dotted line is its route, and it follows it smoothly. With nothing on sonar it wanders toward water it hasn't scanned yet." *(Navigator: feature + animation, cues, wander)* |
+| 0:50-1:05 | Wait for a missile near the Navigator (press **3** for 4x speed if needed) | "They interact. A missile that hits the boat stuns it for two seconds. The Navigator predicts races, and leaves a capsule alone when the Striker will clearly get there first. Taking a capsule makes everyone else re-choose." *(relationship between agents)* |
+| 1:05-1:15 | Results screen | "Score is 100 per delivery minus 20 per collision. Our benchmark shows the Striker wins Open Water and Crosscurrent, and the Navigator wins Island Channels 16 of 24 times." |
+| 1:15-1:45 | **S** (Evolution), **3** for 4x speed, wait for the horn | "The Evolution Season starts with 3 of each. When the horn sounds: ranking with medals. Hybridization: a Striker and a Navigator within 60 m have a 60% chance to make a HYBRID, a boat that plans like a Navigator and carries the Striker's missiles, with crossover genes. Natural selection: last place retires, plus anyone who delivered nothing. Evolution: the top 3 upgrade the gene that held them back most, 40, 28 and 18% of the way to its limit." *(reset, removal, evolution, hybrids)* |
+| 1:45-2:00 | Next generation starts; click a boat to show its gene pips | "Then the world resets with new capsules, children refill the fleet, and the evolved genes carry over. You can see each agent's gene levels here." *(evolving one feature, visual cues)* |
+
+**If you have more time:** pause (**Space**), press **D** for the debug overlay (inflated land, whiskers, routes), or press **E** to place a capsule behind the island. The Striker flies straight over it, and the Navigator sails around.

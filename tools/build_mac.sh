@@ -4,8 +4,8 @@
 set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${RAYLIB_SRC:?Set RAYLIB_SRC to the raylib/src folder that contains libraylib.a}"
-clang++ -std=c++14 -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
+clang++ -std=c++14 -O2 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Wno-reorder \
   -I"$RAYLIB_SRC" "$ROOT"/raylib_game/*.cpp "$RAYLIB_SRC/libraylib.a" \
   -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreAudio -framework AudioToolbox \
-  -o "$ROOT/raylib_game/evolution_arena"
-echo "Built $ROOT/raylib_game/evolution_arena"
+  -o "$ROOT/raylib_game/tideline"
+echo "Built $ROOT/raylib_game/tideline"

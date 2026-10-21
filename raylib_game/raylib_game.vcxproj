@@ -351,27 +351,38 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Effects.cpp" />
+    <ClCompile Include="Benchmark.cpp" />
     <ClCompile Include="game.cpp" />
-    <ClCompile Include="Hud.cpp" />
-    <ClCompile Include="HybridAgent.cpp" />
-    <ClCompile Include="Player.cpp" />
-    <ClCompile Include="SensingAgent.cpp" />
+    <ClCompile Include="Harbor.cpp" />
+    <ClCompile Include="Missiles.cpp" />
+    <ClCompile Include="NavGrid.cpp" />
+    <ClCompile Include="NavigatorBoat.cpp" />
+    <ClCompile Include="Render.cpp" />
+    <ClCompile Include="RescueBoat.cpp" />
+    <ClCompile Include="Screens.cpp" />
+    <ClCompile Include="Season.cpp" />
     <ClCompile Include="Sfx.cpp" />
-    <ClCompile Include="WandererAgent.cpp" />
-    <ClCompile Include="World.cpp" />
+    <ClCompile Include="Simulation.cpp" />
+    <ClCompile Include="StrikerCraft.cpp" />
+    <ClCompile Include="Ui.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Benchmark.h" />
+    <ClInclude Include="Capsule.h" />
     <ClInclude Include="Config.h" />
-    <ClInclude Include="Effects.h" />
-    <ClInclude Include="Food.h" />
-    <ClInclude Include="Hud.h" />
-    <ClInclude Include="HybridAgent.h" />
-    <ClInclude Include="Player.h" />
-    <ClInclude Include="SensingAgent.h" />
+    <ClInclude Include="Harbor.h" />
+    <ClInclude Include="Missiles.h" />
+    <ClInclude Include="NavGrid.h" />
+    <ClInclude Include="NavigatorBoat.h" />
+    <ClInclude Include="Render.h" />
+    <ClInclude Include="RescueBoat.h" />
+    <ClInclude Include="Rng.h" />
+    <ClInclude Include="Screens.h" />
+    <ClInclude Include="Season.h" />
     <ClInclude Include="Sfx.h" />
-    <ClInclude Include="WandererAgent.h" />
-    <ClInclude Include="World.h" />
+    <ClInclude Include="Simulation.h" />
+    <ClInclude Include="StrikerCraft.h" />
+    <ClInclude Include="Ui.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
