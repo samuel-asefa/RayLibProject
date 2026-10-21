@@ -83,7 +83,7 @@ std::vector<Gene> RescueBoat::StockGenes(ControllerType type) {
     g.push_back(MakeGene("Ping Interval", "s",   SONAR_PING_INTERVAL, 0.5f,   1.0f));
     if (type == CONTROLLER_STRIKER) {        // the X-wing: detection range, missile reload, blast radius
         g.clear();
-        g.push_back(MakeGene("Detect Range",  "m", 220.0f, 420.0f, METERS_PER_UNIT));
+        g.push_back(MakeGene("Detect Range",  "m", 200.0f, 420.0f, METERS_PER_UNIT));
         g.push_back(MakeGene("Reload Time",   "s", 10.0f,  4.0f,   1.0f));
         g.push_back(MakeGene("Blast Radius",  "m", 55.0f,  110.0f, METERS_PER_UNIT));
     } else if (type == CONTROLLER_NAVIGATOR) {

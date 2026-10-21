@@ -108,8 +108,11 @@ void StrikerCraft::decide(Simulation& sim) {
         float base = atan2f(dir.y, dir.x);
         Vector2 center = Vector2Add(position, Vector2Scale(dir, 50.0f));
         Vector2 wanderPoint = { center.x + cosf(base + wanderAngle) * 25.0f, center.y + sinf(base + wanderAngle) * 25.0f };
-        Vector2 middle = { WORLD_W * 0.62f, WORLD_H * 0.5f };          // drift toward open water
-        if (Vector2Distance(position, middle) > 300.0f) wanderPoint = Vector2Lerp(wanderPoint, middle, 0.15f);
+        // Roam the whole harbor: only when it strays over the coast or near the
+        // map edge is the wander point nudged back toward the middle of the water
+        Vector2 middle = { (58.0f + WORLD_W) * 0.5f, WORLD_H * 0.5f };
+        bool straying = position.x < 130.0f || position.x > WORLD_W - 90.0f || position.y < 80.0f || position.y > WORLD_H - 80.0f;
+        if (straying) wanderPoint = Vector2Lerp(wanderPoint, middle, 0.15f);
         total = Vector2Add(total, Vector2Scale(seekForce(wanderPoint, STRIKER_MAX_SPEED * 0.8f), weights[MODE_WANDER]));
         sum += weights[MODE_WANDER];
     }

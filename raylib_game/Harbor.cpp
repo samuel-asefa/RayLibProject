@@ -31,11 +31,6 @@ static void AddCurrent(Harbor& h, Rectangle area, float fx, float fy, const char
     h.currents.push_back(z);
 }
 
-static void AddSpawn(Harbor& h, float x, float y, float w, float hgt, float weight) {
-    SpawnRegion s = { { x, y, w, hgt }, weight };
-    h.spawnRegions.push_back(s);
-}
-
 // Builds the harbor for a preset. The coast, the rescue station and its
 // breakwaters are the same in every preset; the presets change the islands,
 // the currents and where capsules tend to surface.
@@ -45,7 +40,6 @@ void Harbor::build(Preset p) {
     segments.clear();
     boxes.clear();
     currents.clear();
-    spawnRegions.clear();
 
     // ---- Shared coast and rescue station -----------------------------------
     BoxShape mainland = { { 0, 0, 58, WORLD_H }, LAND_GRASS };
@@ -82,7 +76,6 @@ void Harbor::build(Preset p) {
         AddCircle(*this, 1120, 300, 14, 4, LAND_ROCK);
         AddCircle(*this, 1144, 318, 10, 4, LAND_ROCK);
         AddCurrent(*this, { 560, -100, 130, WORLD_H + 200 }, 0, 16, "TIDAL DRIFT");
-        AddSpawn(*this, 320, 50, 900, 720, 1.0f);
     } else if (p == PRESET_ISLAND_CHANNELS) {
         // Kestrel Isle in the middle hides the far side of the harbor
         AddCircle(*this, 590, 410, 92, 2, LAND_GRASS);
@@ -102,12 +95,6 @@ void Harbor::build(Preset p) {
         AddCircle(*this, 1070, 294, 13, 5, LAND_ROCK);
         AddCircle(*this, 1070, 566, 13, 5, LAND_ROCK);
         AddCurrent(*this, { 820, -100, 90, WORLD_H + 200 }, 0, -18, "HARBOR EBB");
-        AddSpawn(*this, 740, 250, 300, 320, 2.0f);   // behind Kestrel Isle
-        AddSpawn(*this, 1096, 190, 150, 460, 2.0f);  // behind the east mole
-        AddSpawn(*this, 320, 60, 340, 150, 1.0f);
-        AddSpawn(*this, 320, 610, 340, 160, 1.0f);
-        AddSpawn(*this, 840, 40, 380, 160, 1.0f);
-        AddSpawn(*this, 840, 640, 380, 150, 1.0f);
     } else {
         // Salt River flows south across the harbor, with a slack-water gap
         AddCurrent(*this, { 470, -100, 140, 430 }, 0, 44, "SALT RIVER");
@@ -124,9 +111,6 @@ void Harbor::build(Preset p) {
         AddCircle(*this, 1110, 420, 56, 6, LAND_GRASS);
         AddCircle(*this, 1150, 470, 38, 6, LAND_SAND);
         AddCircle(*this, 1080, 470, 30, 6, LAND_SAND);
-        AddSpawn(*this, 640, 50, 600, 720, 3.0f);
-        AddSpawn(*this, 480, 50, 120, 720, 1.0f);
-        AddSpawn(*this, 300, 50, 150, 720, 1.0f);
     }
 }
 
@@ -177,9 +161,13 @@ bool Harbor::insideStation(Vector2 p) const {
 
 bool Harbor::isValidCapsuleSpot(Vector2 p, const char** reason) const {
     const char* why = 0;
-    if (p.x < 30 || p.y < 30 || p.x > WORLD_W - 30 || p.y > WORLD_H - 30) why = "too close to the edge";
+    // Strong current would pin a boat against the edge of the map: keep a wider margin there
+    float edge = Vector2Length(currentAt(p)) > 20.0f ? 70.0f : 30.0f;
+    if (p.x < edge || p.y < edge || p.x > WORLD_W - edge || p.y > WORLD_H - edge) why = "too close to the edge";
     else if (distance(p) < CAPSULE_CLEARANCE) why = "too close to land";
     else if (insideStation(p)) why = "inside the station basin";
+    else if (Vector2Distance(p, { 250, 236 }) < 80.0f || Vector2Distance(p, { 250, 588 }) < 80.0f)
+        why = "blocks the harbor entrance";     // keeps the station mouth clear (boats hairpin round the tips)
     else if (Vector2Length(currentAt(p)) > 46.0f) why = "current too strong";
     if (reason) *reason = why;
     return why == 0;

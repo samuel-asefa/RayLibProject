@@ -5,22 +5,28 @@ This guide follows the rubric's order: first each agent's feature and how it evo
 ## 1. The simulation step (shared by everything)
 Everything happens in fixed steps of 1/60 s (`Simulation::step`):
 
-1. Capsules due on the seeded schedule surface.
+1. Capsules due on the seeded schedule surface (trial: 10 at the start, then one every 5 s, 28 total; Season: 14, then one every 3 s, 36 total). Each is labelled C1, C2... in spawn order. The schedule spreads them **evenly over all the open water** (see below).
 2. Every agent **senses** and then **decides**. A stunned agent skips its decision.
 3. Every agent **moves**: boats with boat physics, the Striker with flight physics. Boats are pushed out of land and out of each other.
 4. Missiles fly and explode.
 5. Contact between boats turns into collision penalties, once per contact episode.
 6. Pickups and deliveries are checked in a fixed priority order, so a capsule can never be awarded twice.
 
+**Even capsule spawning (`Simulation::generateSchedule`):**
+- The water is split into an 8 × 5 grid. Each cell's fair share of capsules is proportional to how much usable water it holds.
+- Each new capsule goes to a random cell, weighted by how far that cell is *below* its fair share, and lands on a random valid spot inside it.
+- The result is that every part of the harbor, left, middle and right, gets capsules in proportion to its water.
+- Capsules never spawn on land, inside the station basin, within 80 units of the harbor entrance (the lane every boat uses to get home), or in strong current near the map edge.
+
 Speed 2x/4x runs 2 or 4 of these steps per frame, so the results are identical. Every random choice comes from a seeded generator (`Rng.h`), so a seed replays exactly.
 
 ## 2. STRIKER (Partner 1): the X-wing
 
 **Movement (Reynolds steering, `StrikerCraft::decide` / `integrate`)**
-- Each step it adds up steering forces: `steer = desired velocity − current velocity`, limited to a maximum force. Force changes velocity, velocity (capped at 56 units/s) changes position, and the nose eases toward the direction of travel.
+- Each step it adds up steering forces: `steer = desired velocity − current velocity`, limited to a maximum force. Force changes velocity, velocity (capped at 48 units/s) changes position, and the nose eases toward the direction of travel.
 - It has three behaviours: **wander**, **seek** (a capsule, or the helipad) and **memory** (fly back to where it last found a capsule, for 8 s).
 - The behaviours are *blended*. Each has a weight that eases toward 1 for the chosen behaviour and toward 0 for the others. So when a capsule appears it curves smoothly into the chase rather than snapping onto it.
-- **Wander:** a point slides randomly around a small circle in front of the nose, and the craft seeks that point. Far from open water the point is nudged toward the middle of the harbor, and it curves away from the edges of the map.
+- **Wander:** a point slides randomly around a small circle in front of the nose, and the craft seeks that point. It roams the whole harbor. Only when it strays over the coast or near the map edge is the point nudged back toward the middle of the water.
 
 **Finding food:** every capsule inside its **Detect Range** is visible at once (it's an aircraft with a wide view). It seeks the nearest one and collects it by hovering over it (same radius, speed and 0.6 s hold as the boats). It holds 2 capsules, then flies them to the helipad.
 
@@ -32,7 +38,7 @@ Speed 2x/4x runs 2 or 4 of these steps per frame, so the results are identical. 
 5. **Explosion:** when it reaches the target, runs out of fuel (2.6 s), or passes a boat, it explodes in a fireball and shockwave ring. Every capsule inside the blast is collected for the owner, closest first, up to the free hold space. **A boat caught by the missile is stunned for 2 s.**
 
 **Genes:**
-- Detect Range: 55 → 105 m.
+- Detect Range: 50 → 105 m.
 - Reload Time: 10 → 4 s.
 - Blast Radius: 14 → 28 m.
 
@@ -76,7 +82,7 @@ Speed 2x/4x runs 2 or 4 of these steps per frame, so the results are identical. 
 - **Wander (nothing on sonar):**
   - Reynolds wander: a point drifts around a circle ahead of the bow, and the boat steers at it.
   - The point is kept within ±70° of the bow, so it never loops.
-  - It is blended 65/35 with a gentle drift toward the search sector its sonar hasn't covered for the longest, and pushed away from the map edges and the station.
+  - It is blended 65/35 with a gentle drift toward the search sector its sonar hasn't covered for the longest (anywhere in the harbor, left side included), and softly pushed away from the map edges and the station basin.
   - It never stops moving.
 
 **Genes:**
@@ -137,7 +143,7 @@ A fleet of 3 Strikers and 3 Navigators plays a 70 s round. When the horn sounds,
    - Children copy their parent's genes ±6%.
 6. **Reset (`Season::startRound`):** a fresh harbor, a new capsule schedule, and every agent back at its berth with its evolved genes.
 
-Measured over 75 generations: 85 hybrid rolls, 36 Hybrids born, 225 gene upgrades, 75 retirements.
+Measured over 75 generations: 81 hybrid rolls, 30 Hybrids born, 225 gene upgrades, 75 retirements.
 
 ## 6. How the agents relate to each other
 - **Competition:** they race for the same capsules. When one collects a capsule, everyone else is told immediately and chooses again.
@@ -152,6 +158,6 @@ Measured over 75 generations: 85 hybrid rolls, 36 Hybrids born, 225 gene upgrade
 - **Why "inflate" obstacles?** The grid treats the boat as a point. Blocking every cell within the boat's clearance keeps the whole hull off land.
 - **Why doesn't the Navigator jerk when it replans?** A periodic replan only re-checks the target. The route is kept unless the target changes or the boat is pushed off course. Steering follows a sliding carrot point, and the rudder moves at a limited rate with damping.
 - **How can a capsule never be awarded twice?** Pickups and blasts are resolved one at a time, in a fixed order, inside the same step. The first one changes the capsule to CARRIED, and every later check sees it's gone.
-- **Is it fair?** Both agents follow the same pickup, delivery and scoring rules on the same capsule schedule. The benchmark swaps berths and tie priority. Each agent wins somewhere: the Striker in Open Water and Crosscurrent, the Navigator in Island Channels.
+- **Is it fair?** Both agents follow the same pickup, delivery and scoring rules on the same capsule schedule. The benchmark swaps berths and tie priority. Yes. The rules and the capsule schedule are identical, and the benchmark swaps berths and tie priority. Only the Striker's flight speed and starting detect range were tuned, so that head-to-head comes out roughly even (26–34 of 60 wins on every map, over 30 seeds).
 - **Does 2x/4x change the result?** No. It runs the same fixed steps; the self-test checks this.
 - **Where is "the food"?** Rescue capsules: a `struct` (`Capsule.h`) with the states SCHEDULED, AVAILABLE, CARRIED, DELIVERED.

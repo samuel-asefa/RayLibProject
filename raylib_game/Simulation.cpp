@@ -41,33 +41,66 @@ void Simulation::setup(Preset newPreset, uint32_t newSeed, float seconds, int at
 // The capsule schedule depends ONLY on the preset and seed (its own random
 // stream), never on what the boats do. So every controller faces exactly the
 // same capsules at exactly the same times.
+//
+// EVEN SPREAD: the open water is split into an 8 x 5 grid. Each cell's fair
+// share of capsules is proportional to how much usable water it holds. Every
+// new capsule goes to a cell chosen at random, weighted by how far that cell
+// is BELOW its fair share, so no part of the harbor (left or right) is
+// neglected, and the opening capsules and the later ones are both spread out.
 void Simulation::generateSchedule(int atStart, float spawnInterval, int scheduleSize) {
     capsules.clear();
     Rng rng(((uint64_t)seed << 8) ^ (uint64_t)(preset + 1) * 7919u);
     const NavGrid::Field& reachable = returnField(0);
-    float totalWeight = 0.0f;
-    for (size_t i = 0; i < harbor.spawnRegions.size(); i++) totalWeight += harbor.spawnRegions[i].weight;
+
+    const int COLS = 8, ROWS = 5, CELLS = COLS * ROWS;
+    const float STEP = 8.0f;                          // spacing of the water samples
+    std::vector<Vector2> water[CELLS];
+    for (float y = STEP * 0.5f; y < WORLD_H; y += STEP) {
+        for (float x = STEP * 0.5f; x < WORLD_W; x += STEP) {
+            Vector2 v = { x, y };
+            if (!harbor.isValidCapsuleSpot(v, 0)) continue;
+            if (grid.costAt(reachable, v) == INFINITY) continue;     // must be reachable by boat
+            int cx = (int)(x / (WORLD_W / COLS)), cy = (int)(y / (WORLD_H / ROWS));
+            water[cy * COLS + cx].push_back(v);
+        }
+    }
+    float totalWater = 0.0f;
+    for (int i = 0; i < CELLS; i++) totalWater += (float)water[i].size();
+    int placed[CELLS] = { 0 };
 
     for (int n = 0; n < scheduleSize; n++) {
-        Vector2 spot = { WORLD_W * 0.6f, WORLD_H * 0.5f };
-        for (int attempt = 0; attempt < 400; attempt++) {
-            float pick = rng.range(0.0f, totalWeight);
-            size_t region = 0;
-            while (region + 1 < harbor.spawnRegions.size() && pick > harbor.spawnRegions[region].weight) {
-                pick -= harbor.spawnRegions[region].weight;
-                region++;
+        Vector2 spot = { WORLD_W * 0.5f, WORLD_H * 0.5f };
+        bool found = false;
+        bool tried[CELLS] = { false };
+        for (int cellTry = 0; cellTry < CELLS && !found && totalWater > 0.0f; cellTry++) {
+            // weight = how many capsules this cell is short of its fair share
+            float weights[CELLS], sum = 0.0f;
+            for (int i = 0; i < CELLS; i++) {
+                float fair = (float)water[i].size() / totalWater * (float)(n + 1);
+                weights[i] = (tried[i] || water[i].empty()) ? 0.0f : fmaxf(fair - (float)placed[i], 0.0f) + 0.001f;
+                sum += weights[i];
             }
-            const Rectangle& r = harbor.spawnRegions[region].area;
-            Vector2 candidate = { rng.range(r.x, r.x + r.width), rng.range(r.y, r.y + r.height) };
-            if (!harbor.isValidCapsuleSpot(candidate, 0)) continue;
-            if (grid.costAt(reachable, candidate) == INFINITY) continue;   // must be reachable by boat
-            bool crowded = false;
-            for (size_t k = 0; k < capsules.size() && !crowded; k++) {
-                if (Vector2Distance(candidate, capsules[k].position) < CAPSULE_SPACING) crowded = true;
+            if (sum <= 0.0f) break;
+            float pick = rng.range(0.0f, sum);
+            int cell = 0;
+            while (cell < CELLS - 1 && (weights[cell] <= 0.0f || pick > weights[cell])) { pick -= weights[cell]; cell++; }
+            tried[cell] = true;
+
+            for (int attempt = 0; attempt < 30; attempt++) {
+                const std::vector<Vector2>& pool = water[cell];
+                Vector2 candidate = pool[(size_t)(rng.uniform() * pool.size()) % pool.size()];
+                candidate.x += rng.range(-STEP * 0.5f, STEP * 0.5f);
+                candidate.y += rng.range(-STEP * 0.5f, STEP * 0.5f);
+                if (!harbor.isValidCapsuleSpot(candidate, 0)) continue;
+                bool crowded = false;
+                for (size_t k = 0; k < capsules.size() && !crowded; k++)
+                    if (Vector2Distance(candidate, capsules[k].position) < CAPSULE_SPACING) crowded = true;
+                if (crowded) continue;
+                spot = candidate;
+                placed[cell]++;
+                found = true;
+                break;
             }
-            if (crowded) continue;
-            spot = candidate;
-            break;
         }
         Capsule c;
         c.id = n + 1;

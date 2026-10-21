@@ -28,7 +28,6 @@ struct Berth {
     int number;          // painted on the quay (1..8)
 };
 
-struct SpawnRegion { Rectangle area; float weight; };
 
 const float CURRENT_FEATHER = 60.0f;
 const int   BERTH_COUNT = 8;
@@ -51,7 +50,6 @@ public:
     std::vector<SegmentShape> segments;
     std::vector<BoxShape> boxes;
     std::vector<CurrentZone> currents;
-    std::vector<SpawnRegion> spawnRegions;
     Berth berths[BERTH_COUNT];
     Rectangle stationBasin;     // the sheltered water in front of the quay
     Rectangle quay;             // the concrete station platform

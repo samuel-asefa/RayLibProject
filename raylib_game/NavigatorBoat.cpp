@@ -135,7 +135,7 @@ void NavigatorBoat::chooseSearchSector(Simulation& sim) {
     float bestScore = -1.0f;
     for (int s = 0; s < SECTOR_COLS * SECTOR_ROWS; s++) {
         Vector2 center = sectorCenter(s);
-        if (center.x < 300.0f) continue;                      // the station side is not searched
+        if (sim.harbor.insideStation(center)) continue;       // the station basin holds no capsules
         if (sim.grid.nearestFreeCell(center) < 0) continue;
         float age = sim.time - sectorLastScan[s];
         float score = age / (1.0f + Vector2Distance(position, center) / 400.0f);
@@ -165,10 +165,20 @@ void NavigatorBoat::wander(Simulation& sim, float cruiseSpeed) {
     Vector2 drift = Vector2Zero();
     if (searchSector >= 0) drift = Vector2Normalize(Vector2Subtract(sectorCenter(searchSector), position));
 
+    // Soft pushes away from the map edges and the station (the whole harbor
+    // is searched, left side included; whiskers handle islands and breakwaters)
     const float margin = 90.0f;
     Vector2 push = Vector2Zero();
-    if (position.x < 300.0f + margin) push.x += (300.0f + margin - position.x) / margin;
+    if (position.x < 58.0f + margin) push.x += (58.0f + margin - position.x) / margin;
     if (position.x > WORLD_W - margin) push.x -= (position.x - (WORLD_W - margin)) / margin;
+    {
+        Rectangle st = sim.harbor.stationBasin;
+        Vector2 nearest = { Clamp(position.x, st.x, st.x + st.width), Clamp(position.y, st.y, st.y + st.height) };
+        Vector2 away = Vector2Subtract(position, nearest);
+        float d = Vector2Length(away);
+        if (d < 0.01f) push.x += 1.0f;
+        else if (d < margin) push = Vector2Add(push, Vector2Scale(away, (margin - d) / (margin * d)));
+    }
     if (position.y < margin) push.y += (margin - position.y) / margin;
     if (position.y > WORLD_H - margin) push.y -= (position.y - (WORLD_H - margin)) / margin;
 
@@ -230,7 +240,7 @@ void NavigatorBoat::followRoute(Simulation& sim, float slowRadius, float cruiseS
     Vector2 carrot = route.back();
     for (int tries = 0; tries < 4; tries++, lookAhead *= 0.6f) {
         carrot = toEnd <= lookAhead ? route.back() : lookAheadPoint(lookAhead);
-        if (sim.grid.lineOfSight(position, carrot, 6.0f)) break;
+        if (sim.grid.lineOfSight(position, carrot, BOAT_CLEARANCE - 6.0f)) break;   // hull-width margin
     }
 
     float speedWanted = cruiseSpeed;

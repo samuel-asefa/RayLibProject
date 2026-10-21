@@ -7,7 +7,7 @@ Two very different autonomous agents, one written by each partner, share one har
 | What it is | an X-wing that **flies** over islands, boats and currents | a rescue **boat** that has to sail around islands and through currents |
 | Finds capsules | sees everything inside its **Detect Range** at once | animated **sonar pings**: a capsule is found when the expanding wave passes it |
 | Collects | hovers over the nearest capsule, **or fires a homing missile** at the densest cluster: the blast collects every capsule it catches (hold: 2) | sails to the capsule with the lowest **time out + time home**, planned with Dijkstra on a chart that knows the islands and currents (hold: 1) |
-| Nothing in range | blended Reynolds wander, or flies back to where it last found a capsule | Reynolds wander, gently drifting toward the part of the harbor its sonar hasn't scanned for longest |
+| Nothing in range | blended Reynolds wander over the whole harbor, or flies back to where it last found a capsule | Reynolds wander over the whole harbor, gently drifting toward the part its sonar hasn't scanned for longest |
 | Delivers to | the helipad | its own berth |
 | Look | X-wing sprite, orange tag, dashed intention line, missile lock brackets and reload ring | teal hull, dotted planned route, sonar rings |
 
@@ -72,7 +72,8 @@ The agents are fully autonomous. These keys only control the view and the round.
 
 ## 3. Rules and scoring (the same in the code, the HUD, the results and the CSV)
 
-- **Round:** 90 s for a trial. Six capsules float at the start, and another surfaces every 8 s from a seeded schedule (18 total). Season rounds are 70 s and denser (10 at the start, one every 4 s), because up to 8 agents share them.
+- **Round:** 90 s for a trial. Ten capsules float at the start, and another surfaces every 5 s from a seeded schedule (28 total). Season rounds are 70 s and denser (14 at the start, one every 3 s, 36 total), because up to 8 agents share them. Each capsule is labelled **C1, C2, C3...** in the order it spawns.
+- **Even spawning:** the open water is split into an 8 × 5 grid. Each cell's fair share of capsules is proportional to how much usable water it has, and each new capsule goes to a random cell that is below its share. So the left, middle and right of the harbor each get capsules in proportion to their water (every strip is within about 1% of its water share). Capsules never spawn on land, inside the station basin, within 80 units of the harbor entrance (the lane every boat uses to get home), or in strong current near the map edge.
 - **Pickup:** within 5 m (20 units) of the capsule, slower than 13 kn, held for 0.6 s; a ring fills while it holds. A Striker missile blast also collects capsules (see 4.1).
 - **Delivery:** the same rule at the agent's home: the Navigator's berth, or the Striker's helipad (7.5 m radius, 0.8 s). A Striker unloads its whole hold at once.
 - **One capsule, one award:** pickups are checked in a fixed priority order every step, so a capsule is never awarded twice. When any agent collects a capsule, every other agent is told immediately and chooses again.
@@ -82,7 +83,7 @@ The agents are fully autonomous. These keys only control the view and the round.
 ## 4. The two agents
 
 ### 4.1 STRIKER (Partner 1): X-wing with homing missiles (`StrikerCraft.cpp`, `Missiles.cpp`)
-- **Flight:** Reynolds steering forces. Force changes velocity (capped at 56 units/s), and velocity changes position. The nose eases toward the direction of travel. Islands, boats and currents don't affect it.
+- **Flight:** Reynolds steering forces. Force changes velocity (capped at 48 units/s, tuned so head-to-head is roughly even), and velocity changes position. The nose eases toward the direction of travel. Islands, boats and currents don't affect it.
 - **Blended behaviours:** the weights for wander, seek and return-to-memory ease toward the chosen mode, so it glides from one behaviour into the next instead of switching suddenly.
 - **Sight:** every capsule inside its **Detect Range** is visible at once (no ping).
 - **Main feature: homing missiles.**
@@ -92,7 +93,7 @@ The agents are fully autonomous. These keys only control the view and the round.
   - A missile that passes a boat explodes and **stuns** that boat for 2 s.
   - Then the launcher reloads (**Reload Time**). A reload ring around the X-wing shows its progress.
 - **Memory:** after a pickup it remembers that spot for 8 s and flies back there if it sees nothing.
-- **Genes:** Detect Range (55 → 105 m), Reload Time (10 → 4 s), Blast Radius (14 → 28 m).
+- **Genes:** Detect Range (50 → 105 m), Reload Time (10 → 4 s), Blast Radius (14 → 28 m).
 
 ### 4.2 NAVIGATOR (Partner 2): route-planning boat (`NavigatorBoat.cpp`, `NavGrid.cpp`)
 - **Sonar:** a ping every **Ping Interval** sends a ring outward to its **Sonar Range**. A capsule is found the moment the ring passes it.
@@ -106,7 +107,7 @@ The agents are fully autonomous. These keys only control the view and the round.
   - It steers at a "carrot" point that slides along its route, so corners become curves.
   - The shared autopilot uses a rate-limited rudder with damping.
   - Every **Replan Interval** it re-checks *which* capsule is best, but it only rebuilds the route when the target changes, the target disappears, or it gets pushed off course.
-- **Wander:** with nothing on sonar it uses Reynolds wander, with a gentle drift toward the stalest search sector and away from the map edge. It is never stationary.
+- **Wander:** with nothing on sonar it uses Reynolds wander, with a gentle drift toward the stalest search sector anywhere in the harbor (left side included), and soft pushes away from the map edge and the station. It is never stationary.
 - **Genes:** Sonar Range (85 → 140 m), Ping Interval (1.6 → 0.5 s), Replan Interval (2.0 → 0.5 s).
 
 ### 4.3 HYBRID (Season only)
@@ -144,9 +145,9 @@ A fleet of **3 Strikers + 3 Navigators** plays 70 s rounds. When the horn sounds
 - All three are kept within the Hybrid's limits, so better-evolved parents produce a better Hybrid.
 
 **Measured over 75 generations** (15 seasons × 5 rounds, all three scenarios):
-- 85 hybrid rolls and 36 Hybrids born.
+- 81 hybrid rolls and 30 Hybrids born.
 - 225 gene upgrades and 75 retirements.
-- Deliveries per agent per round: Striker 2.76, Hybrid 2.42, Navigator 1.66.
+- Deliveries per agent per round: Striker 3.18, Hybrid 2.89, Navigator 2.27.
 
 ![Hybridization](docs/screenshots/season_hybrid.jpg)
 
@@ -160,24 +161,24 @@ A fleet of **3 Strikers + 3 Navigators** plays 70 s rounds. When the horn sounds
 
 ## 7. Benchmark: measured results
 
-12 seeds × 3 scenarios, 90 s rounds, produced by `tideline --benchmark 12` with the current code. All 216 rows are in [`docs/benchmark_results.csv`](docs/benchmark_results.csv).
+30 seeds × 3 scenarios, 90 s rounds, produced by `tideline --benchmark 30` with the current code. All 540 rows are in [`docs/benchmark_results.csv`](docs/benchmark_results.csv).
 
 - **Isolated:** each agent alone, from the same berth, with the same capsule schedule.
 - **Head-to-head:** both share the capsules. Each seed runs twice with berths and tie priority swapped.
 
 | Scenario | Agent | Isolated deliveries | Isolated score | Avg cycle | H2H wins | H2H score |
 |---|---|---|---|---|---|---|
-| Open Water | Striker | **4.75** | **475** | 16.9 s | **15 / 24** | 396 |
-| | Navigator | 4.33 | 430 | 18.2 s | 8 / 24 | 354 |
-| Island Channels | Striker | 3.33 | 333 | 23.2 s | 8 / 24 | 242 |
-| | Navigator | **3.42** | **342** | 23.7 s | **16 / 24** | 308 |
-| Crosscurrent | Striker | **5.25** | **525** | 15.1 s | **17 / 24** | 417 |
-| | Navigator | 4.67 | 462 | 17.6 s | 7 / 24 | 332 |
+| Open Water | Striker | **5.03** | **503** | 17.1 s | 29 / 60 | 418 |
+| | Navigator | 5.00 | 500 | 16.2 s | **31 / 60** | **433** |
+| Island Channels | Striker | **5.67** | **567** | 14.7 s | **32 / 60** | **427** |
+| | Navigator | 5.10 | 509 | 16.1 s | 28 / 60 | 425 |
+| Crosscurrent | Striker | **5.33** | **533** | 15.6 s | 26 / 60 | 410 |
+| | Navigator | 5.13 | 513 | 15.8 s | **34 / 60** | **452** |
 
 What this shows:
-- The Striker wins in open water and in currents. It flies straight, and missiles collect clusters.
-- The Navigator wins **Island Channels** 16 of 24 times. Its routes are fast where the Striker's straight lines meet dense islands and spread-out capsules.
-- Neither agent dominates everywhere, which is why both survive the Season.
+- **Head-to-head is roughly even on every map** (26–34 of 60 wins each). The two agents win in different ways: the Striker with missiles that collect clusters, and the Navigator with time-planned routes and race prediction.
+- **Balancing:** only two Striker starting numbers were tuned: flight speed (56 → 48 units/s) and stock Detect Range (55 → 50 m). Neither agent's behaviour changed. We swept speed, detect range, reload and blast radius, and checked the best settings over 30 seeds; 12 seeds turned out too noisy to judge balance.
+- Alone, the Striker delivers slightly more, because it carries 2 at a time. Head-to-head the Navigator makes up for it by not chasing capsules the Striker will reach first.
 
 ## 8. Rubric checklist ("Evolutionary Autonomous Agents" rubric)
 

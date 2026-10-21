@@ -64,9 +64,9 @@ const int   COLLISION_PENALTY   = 20;
 const float CONTACT_EPISODE_GAP = 0.6f;    // contact must clear this long before a new collision counts
 
 // ---- Capsules ----------------------------------------------------------------
-const int   CAPSULES_AT_START      = 6;
-const float CAPSULE_SPAWN_INTERVAL = 8.0f; // a new capsule surfaces every 8 s (time based)
-const int   CAPSULE_SCHEDULE_SIZE  = 18;   // capsules in the seeded schedule
+const int   CAPSULES_AT_START      = 10;
+const float CAPSULE_SPAWN_INTERVAL = 5.0f; // a new capsule surfaces every 5 s (time based)
+const int   CAPSULE_SCHEDULE_SIZE  = 28;   // capsules in the seeded schedule (10 + one every 5 s for 90 s)
 const float CAPSULE_RADIUS         = 7.0f;
 const float CAPSULE_CLEARANCE      = 30.0f;// minimum distance from land for a capsule
 const float CAPSULE_SPACING        = 46.0f;// minimum distance between capsules
@@ -89,9 +89,9 @@ const float NAV_CELL             = 16.0f;  // navigation grid cell size
 const float ROUTE_DEVIATION      = 70.0f;  // Navigator replans if pushed this far off its route
 
 // ---- Training Season (the evolution rules from the assignment rubric) --------
-const int   SEASON_CAPSULES_AT_START = 10;   // a fleet needs more capsules than a pair
-const float SEASON_SPAWN_INTERVAL    = 4.0f;
-const int   SEASON_SCHEDULE_SIZE     = 28;
+const int   SEASON_CAPSULES_AT_START = 14;   // a fleet needs more capsules than a pair
+const float SEASON_SPAWN_INTERVAL    = 3.0f;
+const int   SEASON_SCHEDULE_SIZE     = 36;
 const int   SEASON_STRIKERS        = 3;
 const int   SEASON_NAVIGATORS    = 3;
 const int   SEASON_MIN_FLEET     = 5;      // below this the best survivors reproduce

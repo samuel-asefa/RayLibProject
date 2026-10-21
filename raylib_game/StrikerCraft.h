@@ -18,7 +18,7 @@
 #include "RescueBoat.h"
 
 const int   STRIKER_HOLD        = 2;       // capsules it can carry at once
-const float STRIKER_MAX_SPEED   = 56.0f;   // units/s
+const float STRIKER_MAX_SPEED   = 48.0f;   // units/s (tuned so head-to-head is roughly even)
 const float STRIKER_MAX_FORCE   = 230.0f;  // units/s^2 (how sharply it can steer)
 
 class StrikerCraft : public RescueBoat {
