@@ -10,8 +10,8 @@
 #include <cstdint>
 
 // ---- Names shown on screen (put your names here) ----------------------------
-const char* const PARTNER1_NAME = "Partner 1";   // wrote STRIKER (X-wing with homing missiles)
-const char* const PARTNER2_NAME = "Partner 2";   // wrote NAVIGATOR (planning controller)
+const char* const PARTNER1_NAME = "Raghuram";   // wrote STRIKER (X-wing with homing missiles)
+const char* const PARTNER2_NAME = "Sammy";      // wrote NAVIGATOR (planning controller)
 
 // ---- Screen layout (a 1600x900 canvas that is scaled to fit the window) -----
 const int   CANVAS_W  = 1600;

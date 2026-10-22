@@ -362,7 +362,7 @@ void DrawHelp() {
     float y = r.y + 70;
     const char* lines[] = {
         "Two unique agents share one harbor and one scoring rule: an X-wing STRIKER and a NAVIGATOR boat.",
-        "STRIKER (X-wing, Partner 1's agent) FLIES over everything. It seeks the nearest capsule it can see and fires",
+        "STRIKER (X-wing, Raghuram's agent) FLIES over everything. It seeks the nearest capsule it can see and fires",
         "    homing missiles at clusters: a blast collects every capsule inside it, and a hit on a boat STUNS it.",
         "NAVIGATOR (teal, twin stripes) plans on a chart: Dijkstra gives the travel TIME to every cell, counting",
         "    islands and currents. It picks the capsule with the lowest time out + time home, then follows the route.",

@@ -20,7 +20,7 @@ Everything happens in fixed steps of 1/60 s (`Simulation::step`):
 
 Speed 2x/4x runs 2 or 4 of these steps per frame, so the results are identical. Every random choice comes from a seeded generator (`Rng.h`), so a seed replays exactly.
 
-## 2. STRIKER (Partner 1): the X-wing
+## 2. STRIKER (Raghuram): the X-wing
 
 **Movement (Reynolds steering, `StrikerCraft::decide` / `integrate`)**
 - Each step it adds up steering forces: `steer = desired velocity − current velocity`, limited to a maximum force. Force changes velocity, velocity (capped at 48 units/s) changes position, and the nose eases toward the direction of travel.
@@ -42,7 +42,7 @@ Speed 2x/4x runs 2 or 4 of these steps per frame, so the results are identical. 
 - Reload Time: 10 → 4 s.
 - Blast Radius: 14 → 28 m.
 
-## 3. NAVIGATOR (Partner 2): the planning boat
+## 3. NAVIGATOR (Sammy): the planning boat
 
 **Boat physics (shared by Navigator and Hybrid, `RescueBoat::integrate`)**
 - **Throttle:** sets a target speed, and speed moves toward it at a limited rate.

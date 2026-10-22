@@ -2,7 +2,7 @@
 
 Two very different autonomous agents, one written by each partner, share one harbor. Each finds floating training capsules (the "food"), collects them, and brings them back to the rescue station. They follow the same pickup, delivery and scoring rules, but find and collect capsules in completely different ways:
 
-| | **STRIKER** (Partner 1) | **NAVIGATOR** (Partner 2) |
+| | **STRIKER** (Raghuram) | **NAVIGATOR** (Sammy) |
 |---|---|---|
 | What it is | an X-wing that **flies** over islands, boats and currents | a rescue **boat** that has to sail around islands and through currents |
 | Finds capsules | sees everything inside its **Detect Range** at once | animated **sonar pings**: a capsule is found when the expanding wave passes it |
@@ -26,7 +26,7 @@ Built in native C++14 with raylib. The harbor, boats and effects are drawn with 
 2. Copy everything inside this repo's `raylib_game/` into it, replacing files when asked: all `.h` / `.cpp` files, `raylib_game.vcxproj`, and `resources/` (`anonymous_pro_bold.ttf` and `xwing.png`).
 3. Delete the old Part 2 files that are no longer used: `Player.*`, `Agent.*`, `WandererAgent.*`, `SensingAgent.*`, `HybridAgent.*`, `World.*`, `Hud.*`, `Effects.*`, `Food.h`, `Agent1Pic.png`, `Agent2Pic.png`. The new `.vcxproj` doesn't list them.
 4. Open `raylib-game-template.sln`, right-click **raylib_game** > **Set as Startup Project**, then press **F5**.
-5. Put your names in `Config.h` (`PARTNER1_NAME`, `PARTNER2_NAME`).
+5. Our names are set in `Config.h` (`PARTNER1_NAME` = Raghuram, `PARTNER2_NAME` = Sammy).
 
 The code is plain C++14 (Visual Studio's default), so no project settings need to change. The program finds `resources/` next to the `.exe`, in the working folder, or in their parent folders. If the font is missing it uses raylib's default font. If there's no audio device it runs silently.
 
@@ -82,7 +82,7 @@ The agents are fully autonomous. These keys only control the view and the round.
 
 ## 4. The two agents
 
-### 4.1 STRIKER (Partner 1): X-wing with homing missiles (`StrikerCraft.cpp`, `Missiles.cpp`)
+### 4.1 STRIKER (Raghuram): X-wing with homing missiles (`StrikerCraft.cpp`, `Missiles.cpp`)
 - **Flight:** Reynolds steering forces. Force changes velocity (capped at 48 units/s, tuned so head-to-head is roughly even), and velocity changes position. The nose eases toward the direction of travel. Islands, boats and currents don't affect it.
 - **Blended behaviours:** the weights for wander, seek and return-to-memory ease toward the chosen mode, so it glides from one behaviour into the next instead of switching suddenly.
 - **Sight:** every capsule inside its **Detect Range** is visible at once (no ping).
@@ -95,7 +95,7 @@ The agents are fully autonomous. These keys only control the view and the round.
 - **Memory:** after a pickup it remembers that spot for 8 s and flies back there if it sees nothing.
 - **Genes:** Detect Range (50 → 105 m), Reload Time (10 → 4 s), Blast Radius (14 → 28 m).
 
-### 4.2 NAVIGATOR (Partner 2): route-planning boat (`NavigatorBoat.cpp`, `NavGrid.cpp`)
+### 4.2 NAVIGATOR (Sammy): route-planning boat (`NavigatorBoat.cpp`, `NavGrid.cpp`)
 - **Sonar:** a ping every **Ping Interval** sends a ring outward to its **Sonar Range**. A capsule is found the moment the ring passes it.
 - **Main feature: a chart planner.**
   - The harbor is a grid with the islands "inflated" by the boat's size.
@@ -184,7 +184,7 @@ What this shows:
 
 **Each agent (30 points each)**
 
-| Rubric line | STRIKER (Partner 1) | NAVIGATOR (Partner 2) |
+| Rubric line | STRIKER (Raghuram) | NAVIGATOR (Sammy) |
 |---|---|---|
 | Substantial evolutionary feature used to find food, with animation (15) | **Homing missiles** that target the densest capsule cluster: smoke trail, rotating lock brackets, fireball, shockwave ring, reload ring. The blast collects the capsules it catches | **Sonar pings + chart planner**: animated ping rings, "found it" dots, the dotted planned route redrawn as it re-plans, race prediction against rivals |
 | Evolves one feature (5) | Detect Range / Reload Time / Blast Radius; the one that held it back evolves (`StrikerCraft::chooseGeneToEvolve`) | Sonar Range / Ping Interval / Replan Interval (`RescueBoat::chooseGeneToEvolve`) |
@@ -199,7 +199,7 @@ What this shows:
 | World resets (5) / 1–2 removed by rules (5) / some evolve (5) | `Season::startRound` resets the harbor, capsules and positions. `Season::concludeRound` retires last place (+1 if it delivered nothing) and evolves the top 3 (40/28/18%) |
 | Chance to hybridize when near each other at the timer (5) | Striker + Navigator within 60 m at the horn → 60% roll → **HYBRID**, which combines both agents: Navigator routing + sonar, Striker missiles + cluster targeting, crossover genes |
 | Thoughtful relationship between agents (10) | they compete for the same capsules; **missiles stun boats** for 2 s; Navigator **race prediction** leaves capsules to a rival that will clearly win; instant re-choice when a rival takes a target; give-way rule of the road between boats; collisions cost both; a Striker cluster shot can steal a Navigator's target |
-| Narrative in the video (5) | [`docs/DEMO_OUTLINE.md`](docs/DEMO_OUTLINE.md) |
+| Narrative in the video (5) | [`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md) |
 | Bugs / quality | `--selftest` (section 9); the X-wing is the partner's transparent image with a drawn fallback; boats are drawn shapes |
 
 ## 9. What was tested (Mac, same raylib version as the school zip)
@@ -220,10 +220,10 @@ What this shows:
 
 | File | Owner | What it does |
 |---|---|---|
-| `StrikerCraft.h/.cpp` | **Partner 1** | the X-wing: flight, blended steering, detection, hover pickup, helipad delivery |
-| `Missiles.h/.cpp` | **Partner 1** | homing-missile launcher (used by the Striker and the Hybrid) |
-| `NavigatorBoat.h/.cpp` | **Partner 2** | the planner boat: target choice, race prediction, route following, wander (+ `HybridBoat`) |
-| `NavGrid.h/.cpp` | Partner 2 | inflated navigation grid, Dijkstra time fields, route smoothing |
+| `StrikerCraft.h/.cpp` | **Raghuram** | the X-wing: flight, blended steering, detection, hover pickup, helipad delivery |
+| `Missiles.h/.cpp` | **Raghuram** | homing-missile launcher (used by the Striker and the Hybrid) |
+| `NavigatorBoat.h/.cpp` | **Sammy** | the planner boat: target choice, race prediction, route following, wander (+ `HybridBoat`) |
+| `NavGrid.h/.cpp` | Sammy | inflated navigation grid, Dijkstra time fields, route smoothing |
 | `RescueBoat.h/.cpp` | shared | base class: boat physics, autopilot, whiskers, sonar, stuck watchdogs, genes, metrics, stun |
 | `Harbor.h/.cpp` | group | harbor shapes, berths, helipad, currents, presets |
 | `Simulation.h/.cpp` | group | the fixed-step world: schedule, physics order, pickups, deliveries, collisions, events, edit mode |
@@ -235,4 +235,4 @@ What this shows:
 | `Config.h`, `Rng.h`, `Capsule.h` | group | every tuning value, seeded RNG, capsule struct |
 | `game.cpp` | group | window, resource lookup, input, main loop, `--selftest`, `--benchmark` |
 
-More: [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md) (the algorithms in plain language, plus likely questions) and [`docs/DEMO_OUTLINE.md`](docs/DEMO_OUTLINE.md) (a presentation script).
+More: [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md) (the algorithms in plain language, plus likely questions) [`docs/VIDEO_SCRIPT.md`](docs/VIDEO_SCRIPT.md) (the full narrated video script, mapped to every rubric line) and [`docs/DEMO_OUTLINE.md`](docs/DEMO_OUTLINE.md) (a short 2-minute version).
