@@ -12,6 +12,9 @@ enum SoundId {
     SFX_FINISH,
     SFX_CLICK,
     SFX_EVOLVE,
+    SFX_MISSILE,     // missile launch: rising whoosh
+    SFX_EXPLOSION,   // missile blast: deep boom
+    SFX_STUN,        // a boat is stunned: electric zap
     SFX_COUNT
 };
 

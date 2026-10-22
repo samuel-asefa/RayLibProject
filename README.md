@@ -38,6 +38,8 @@ RAYLIB_SRC=/path/to/raylib/src tools/build_mac.sh
 raylib_game/tideline
 ```
 
+On recent macOS, the audio engine inside this raylib version can't find CoreAudio and plays to a silent device. `build_mac.sh` fixes this by rebuilding raylib's `raudio.c` with `MA_NO_RUNTIME_LINKING`. Windows isn't affected.
+
 ### Command-line modes (no window)
 ```bash
 raylib_game/tideline --selftest
@@ -231,7 +233,7 @@ What this shows:
 | `Benchmark.h/.cpp` | group | isolated and head-to-head runs, CSV |
 | `Render.h/.cpp` | group | harbor, agents, missiles, particles and fireballs, debug overlay |
 | `Screens.h/.cpp`, `Ui.h/.cpp` | group | HUD, inspector, title, results, help, animated Season report, benchmark view |
-| `Sfx.h/.cpp` | group | synthesized sound cues |
+| `Sfx.h/.cpp` | group | synthesized sound cues (pickup, delivery, collision, missile whoosh, explosion boom, stun zap, horns) |
 | `Config.h`, `Rng.h`, `Capsule.h` | group | every tuning value, seeded RNG, capsule struct |
 | `game.cpp` | group | window, resource lookup, input, main loop, `--selftest`, `--benchmark` |
 

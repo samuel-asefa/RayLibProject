@@ -390,6 +390,9 @@ static void ConsumeEvents(App& app, bool sounds) {
         if (e.type == EVENT_DELIVERY) Sfx::play(SFX_DELIVERY);
         if (e.type == EVENT_COLLISION) Sfx::play(SFX_COLLISION);
         if (e.type == EVENT_ROUND_OVER) Sfx::play(SFX_FINISH);
+        if (e.type == EVENT_MISSILE_FIRED) Sfx::play(SFX_MISSILE);
+        if (e.type == EVENT_DETONATION) Sfx::play(SFX_EXPLOSION);
+        if (e.type == EVENT_STUN) Sfx::play(SFX_STUN);
     }
     app.sim.events.clear();
 }
